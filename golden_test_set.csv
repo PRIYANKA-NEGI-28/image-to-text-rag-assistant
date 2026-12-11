@@ -1,0 +1,13 @@
+id,question,reference_answer,expected_page,should_refuse
+1,What is Artificial Intelligence (AI) according to the guide?,"Artificial intelligence (AI) is technology that enables computers to perform tasks that usually require human-like abilities, such as understanding language, recognizing patterns, making predictions and solving problems.",1,false
+2,What types of examples are given to AI during the Data step?,"AI is given examples such as text, images, numbers, audio or other information.",2,false
+3,What happens during the Learning step of how AI works?,A model detects patterns in those examples and adjusts its internal parameters.,2,false
+4,What happens during the Feedback step of how AI works?,"People test the result, correct mistakes and improve the system when needed.",2,false
+5,What example is given for Machine Learning?,Predicting house prices from past sales.,3,false
+6,What is Deep Learning and what example is given for it?,Deep Learning is a type of machine learning that uses layered neural networks to learn complex patterns; an example is recognizing objects in photographs.,3,false
+7,What types of new content can Generative AI models create?,"Generative AI models create new content such as text, images, audio, video or code.",3,false
+8,How is AI used in transport according to the guide?,"In transport, AI is used for route planning, traffic estimates and driver-assistance systems.",4,false
+9,When was the Transformer neural network architecture invented and by whom?,REFUSE,,true
+10,What is the GPU memory requirement for training GPT-4?,REFUSE,,true
+11,Which programming language is recommended for writing PyTorch kernels?,REFUSE,,true
+12,What was the global AI market revenue in 2025 in US dollars?,REFUSE,,true

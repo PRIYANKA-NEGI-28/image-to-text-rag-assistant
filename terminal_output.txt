@@ -1,0 +1,101 @@
+
+==============================================================================
+STEP 1: LOAD & EXTRACT (OCR ON SCANNED PDF / PAGE IMAGES)
+==============================================================================
+Input Path       : /Users/priyankanegi2728/Desktop/project_test_prep/data/input
+OCR Backend      : macos_vision
+Total Pages OCRd : 4
+  - [Artificial_Intelligence_Visual_Guide.pdf | Page 1] 457 chars | Preview: FIELD NOTES / TECHNOLOGY UNDERSTAND THE BIG IDEA...
+  - [Artificial_Intelligence_Visual_Guide.pdf | Page 2] 558 chars | Preview: FIELD NOTES / TECHNOLOGY FROM EXAMPLES TO USEFUL ANSWERS...
+  - [Artificial_Intelligence_Visual_Guide.pdf | Page 3] 576 chars | Preview: FIELD NOTES / TECHNOLOGY DIFFERENT APPROACHES, DIFFERENT STRENGTHS...
+  - [Artificial_Intelligence_Visual_Guide.pdf | Page 4] 726 chars | Preview: FIELD NOTES / TECHNOLOGY USE IT THOUGHTFULLY...
+
+==============================================================================
+STEP 2: CLEAN & NORMALIZE OCR TEXT
+==============================================================================
+Pages Cleaned           : 4
+Characters (Raw -> Clean): 2317 -> 2029
+Headers/Footers Removed : 8
+Page Numbers Removed    : 0
+Duplicate Lines Removed : 0
+Cleaned Page 1 Sample   : UNDERSTAND THE BIG IDEA ARTIFICIAL INTELLIGENCE How machines learn, reason and help us work. WHAT IS AI? Artificial intelligence (AI) is technology that enables computers to perfor...
+
+==============================================================================
+STEP 3: SEMANTIC CHUNKING
+==============================================================================
+Chunking Method          : Sentence-Embedding Cosine Similarity Breakpoints
+Total Semantic Chunks    : 10
+Average Chunk Length     : 201.5 chars
+Avg Adjacent Sent. Sim.  : 0.3501
+  - [p1_c1 | Page 1 | 4 sents] UNDERSTAND THE BIG IDEA ARTIFICIAL INTELLIGENCE How machines learn, reason and help us wor...
+  - [p2_c2 | Page 2 | 4 sents] FROM EXAMPLES TO USEFUL ANSWERS HOW DOES AI WORK? DATA 01 AI is given examples: text, imag...
+  - [p2_c3 | Page 2 | 2 sents] FEEDBACK 04 People test the result, correct mistakes and improve the system when needed. K...
+  - [p3_c4 | Page 3 | 2 sents] DIFFERENT APPROACHES, DIFFERENT STRENGTHS THREE IMPORTANT AI APPROACHES 01 MACHINE LEARNIN...
+  ... (6 more semantic chunks)
+
+==============================================================================
+STEP 4: EMBED (SENTENCE TRANSFORMERS: all-MiniLM-L6-v2)
+==============================================================================
+Embedding Model  : all-MiniLM-L6-v2
+Embedding Shape  : (10, 384) (chunks x dimensions)
+Vector Norm [0]  : 1.0000 (L2-normalized)
+
+==============================================================================
+STEP 5: VECTOR STORE (CHROMADB)
+==============================================================================
+ChromaDB Path    : /Users/priyankanegi2728/Desktop/project_test_prep/chroma_db
+Collection Name  : rag_semantic_chunks
+Distance Metric  : cosine
+Stored Vectors   : 10
+
+==============================================================================
+STEP 6: HYBRID RETRIEVAL (BM25 + DENSE + RECIPROCAL RANK FUSION, TOP K=3)
+==============================================================================
+Sample Query : What happens during the Learning step of how AI works?
+Returned     : Top 3 chunks (RRF k=60)
+  Rank 1 | Page 4 | RRF=0.03227 | Dense=0.5238 (r=3) | BM25=1.5968 (r=1)
+         Text: USE IT THOUGHTFULLY WHERE YOU MEET AI LEARNING USE AI WISELY Practice questions, explanations and language sup...
+  Rank 2 | Page 2 | RRF=0.03202 | Dense=0.6316 (r=1) | BM25=1.1587 (r=4)
+         Text: FROM EXAMPLES TO USEFUL ANSWERS HOW DOES AI WORK? DATA 01 AI is given examples: text, images, numbers, audio o...
+  Rank 3 | Page 1 | RRF=0.03151 | Dense=0.5643 (r=2) | BM25=0.5342 (r=5)
+         Text: UNDERSTAND THE BIG IDEA ARTIFICIAL INTELLIGENCE How machines learn, reason and help us work. WHAT IS AI? Artif...
+
+==============================================================================
+STEP 7: GROUNDED GENERATION (LLM + PAGE CITATIONS + REFUSAL)
+==============================================================================
+LLM Backend : local (google/flan-t5-base)
+
+[Demo Q1] What happens during the Learning step of how AI works?
+  Retrieved Pages : [4, 2, 1]
+  Refused         : False
+  Answer          : A model detects patterns in those examples and adjusts its internal parameters. PREDICTION 03 When it receives new input, the model uses learned patterns to produce an output. [Page 2]
+
+[Demo Q2] What is Deep Learning and what example is given for it?
+  Retrieved Pages : [3, 2, 3]
+  Refused         : False
+  Answer          : recognizing objects in photographs. [Page 3]
+
+[Demo Q3] When was the Transformer neural network architecture invented and by whom?
+  Retrieved Pages : [3, 2, 3]
+  Refused         : True
+  Answer          : I cannot answer this question because the provided documents do not contain supporting information.
+
+[Instructor Question] How is AI used in transport according to the guide?
+  Retrieved Pages : [1, 4, 4]
+  Refused         : False
+  Answer          : THOUGHTFULLY WHERE YOU MEET AI LEARNING. [Page 4]
+
+==============================================================================
+STEP 8: EVALUATION (A. NAIVE RAG vs B. REQUIRED PIPELINE)
+==============================================================================
+Golden Test Set : /Users/priyankanegi2728/Desktop/project_test_prep/golden_test_set.csv
+Results Saved To: /Users/priyankanegi2728/Desktop/project_test_prep/results.csv
+
+Metric                 |   A. Naive RAG | B. Required Pipeline
+----------------------------------------------------------------
+Hit Rate @ 3           |         1.0000 |               1.0000
+MRR                    |         0.9375 |               0.8125
+Answer Correctness     |         0.5316 |               0.5486
+Faithfulness           |         0.4848 |               0.8468
+Refusal Rate           |         0.0000 |               1.0000
+----------------------------------------------------------------
